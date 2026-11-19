@@ -1,0 +1,143 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Flujos fijos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="filtros">
+    <div>
+      <ion-label>Tipo</ion-label>
+
+      <ion-select interface="popover" [value]="tipoFiltro()" (ionChange)="cambiarTipo($event)">
+        <ion-select-option value="todos">Todos</ion-select-option>
+        <ion-select-option value="ingreso">Ingresos</ion-select-option>
+        <ion-select-option value="gasto">Gastos</ion-select-option>
+      </ion-select>
+    </div>
+
+    <div>
+      <ion-label>Estado</ion-label>
+
+      <ion-select interface="popover" [value]="estadoFiltro()" (ionChange)="cambiarEstado($event)">
+        <ion-select-option value="activos">Activos</ion-select-option>
+        <ion-select-option value="finalizados">Finalizados</ion-select-option>
+        <ion-select-option value="todos">Todos</ion-select-option>
+      </ion-select>
+    </div>
+  </div>
+  <ion-button expand="block" (click)="abrirFormulario()"> Nuevo flujo fijo </ion-button>
+  <div class="section-title">
+    <h2>Mis flujos</h2>
+    <span>{{ flujos().length }} registros</span>
+  </div>
+
+  @if (cargando()) {
+  <div class="estado">
+    <ion-spinner></ion-spinner>
+    <p>Cargando flujos...</p>
+  </div>
+  } @else if (error()) {
+  <div class="estado">
+    <p>{{ error() }}</p>
+  </div>
+  } @else if (flujos().length === 0) {
+  <div class="estado">
+    <h3>Sin flujos registrados</h3>
+    <p>No hay flujos que coincidan con los filtros seleccionados.</p>
+  </div>
+  } @else {
+  <div class="lista">
+    @for (flujo of flujos(); track flujo.id) {
+    <ion-card>
+      <ion-card-content>
+        <div class="flujo-cabecera">
+          <div>
+            <h3>{{ flujo.descripcion }}</h3>
+            <span>{{ flujo.categoria.nombre }}</span>
+          </div>
+
+          <span class="estado-flujo" [class.finalizado]="flujo.fechaFin !== null"> {{ obtenerEstado(flujo) }} </span>
+        </div>
+
+        <div class="flujo-detalles">
+          <div>
+            <small>Tipo</small>
+            <strong> {{ flujo.tipo === 'ingreso' ? 'Ingreso' : 'Gasto' }} </strong>
+          </div>
+
+          <div>
+            <small>Monto estimado</small>
+            <strong>{{ formatearDinero(flujo.montoEstimado) }}</strong>
+          </div>
+
+          <div>
+            <small>Vencimiento</small>
+            <strong>Día {{ flujo.diaVencimiento }}</strong>
+          </div>
+        </div>
+
+        <div class="flujo-fechas">
+          <small>Desde: {{ formatearFecha(flujo.fechaInicio) }}</small>
+
+          @if (flujo.fechaFin) {
+          <small>Hasta: {{ formatearFecha(flujo.fechaFin) }}</small>
+          }
+        </div>
+
+        @if (flujo.fechaFin === null) {
+        <div class="acciones-flujo">
+          <ion-button
+            expand="block"
+            fill="outline"
+            color="danger"
+            size="small"
+            [disabled]="finalizandoId() === flujo.id"
+            (click)="confirmarFinalizacion(flujo)"
+          >
+            {{ finalizandoId() === flujo.id ? 'Finalizando...' : 'Finalizar flujo' }}
+          </ion-button>
+        </div>
+        }
+
+        <div class="flujo-acciones">
+          <ion-button fill="outline" size="small" (click)="editarFlujo(flujo)" [disabled]="flujo.fechaFin !== null">
+            Editar
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+    }
+  </div>
+  }
+</ion-content>
+
+<ion-modal
+  [isOpen]="formularioAbierto()"
+  (didDismiss)="cerrarFormulario()"
+>
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>
+          {{ flujoSeleccionado() ? 'Editar flujo fijo' : 'Nuevo flujo fijo' }}
+        </ion-title>
+
+        <ion-buttons slot="end">
+          <ion-button (click)="cerrarFormulario()">
+            Cerrar
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <app-flujo-form
+        [abierto]="formularioAbierto()"
+        [flujo]="flujoSeleccionado()"
+        (guardado)="alGuardarFlujo()"
+        (cancelado)="cerrarFormulario()"
+      />
+    </ion-content>
+  </ng-template>
+</ion-modal>

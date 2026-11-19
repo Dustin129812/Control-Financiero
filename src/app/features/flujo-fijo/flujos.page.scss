@@ -1,0 +1,165 @@
+
+.filtros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+
+  ion-label {
+    display: block;
+    font-size: 12px;
+    color: var(--ion-color-medium);
+    margin-bottom: 8px;
+  }
+
+  ion-select {
+    border: 1px solid var(--ion-color-light-shade);
+    border-radius: 8px;
+    min-height: 42px;
+    padding: 8px;
+  }
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+
+  h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  span {
+    font-size: 12px;
+    color: var(--ion-color-medium);
+  }
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  ion-card {
+    margin: 0;
+  }
+}
+
+.flujo-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+
+  h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 5px;
+  }
+
+  span {
+    color: var(--ion-color-medium);
+    font-size: 12px;
+  }
+}
+
+.estado-flujo {
+  color: var(--ion-color-success);
+  background: rgba(var(--ion-color-success-rgb), 0.12);
+  padding: 5px 9px;
+  border-radius: 12px;
+  font-size: 11px !important;
+  white-space: nowrap;
+
+  &.finalizado {
+    color: var(--ion-color-medium);
+    background: var(--ion-color-light);
+  }
+}
+
+.flujo-detalles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  small {
+    color: var(--ion-color-medium);
+    font-size: 11px;
+  }
+
+  strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.flujo-fechas {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-top: 1px solid var(--ion-color-light-shade);
+  margin-top: 16px;
+  padding-top: 12px;
+
+  small {
+    color: var(--ion-color-medium);
+    font-size: 11px;
+  }
+}
+
+.estado {
+  text-align: center;
+  padding: 45px 20px;
+  color: var(--ion-color-medium);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+
+  label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  input,
+  select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px;
+    border: 1px solid var(--ion-color-light-shade);
+    border-radius: 8px;
+    background: var(--ion-background-color);
+    color: var(--ion-text-color);
+    font: inherit;
+  }
+
+  small {
+    color: var(--ion-color-medium);
+  }
+}
+
+.error-formulario {
+  color: var(--ion-color-danger);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.flujo-acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}

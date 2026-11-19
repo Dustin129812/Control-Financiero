@@ -3,14 +3,10 @@ import type { OnInit } from '@angular/core';
 import {
   IonCard,
   IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
   IonCol,
   IonContent,
   IonGrid,
   IonHeader,
-  IonIcon,
-  IonLabel,
   IonRow,
   IonSelect,
   IonSelectOption,
@@ -50,12 +46,8 @@ interface GastoCategoria {
     IonContent,
     IonCard,
     IonCardContent,
-    IonCardHeader,
-    IonCardTitle,
-    IonLabel,
     IonSelect,
     IonSelectOption,
-    IonIcon,
     IonGrid,
     IonRow,
     IonCol,
@@ -76,7 +68,7 @@ export class HomePage implements OnInit {
     gastos: 0,
     saldo: 0,
   });
-
+  readonly periodosDisponibles = signal(this.generarPeriodosDisponibles());
   readonly gastosPorCategoria = signal<GastoCategoria[]>([]);
 
   readonly periodo = signal(this.obtenerPeriodoActual());
@@ -89,9 +81,9 @@ export class HomePage implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-  await this.databaseService.initialize();
-  await this.cargarDashboard();
-}
+    await this.databaseService.initialize();
+    await this.cargarDashboard();
+  }
 
   async cargarDashboard(): Promise<void> {
     console.log('DASHBOARD: iniciar carga');
@@ -155,5 +147,38 @@ export class HomePage implements OnInit {
   private obtenerPeriodoActual(): string {
     const fecha = new Date();
     return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  private generarPeriodosDisponibles(): { valor: string; etiqueta: string }[] {
+    const fechaActual = new Date();
+    const resultado = [];
+
+    const nombresMeses = [
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
+    ];
+
+    for (let i = 0; i < 12; i++) {
+      const fecha = new Date(fechaActual.getFullYear(), fechaActual.getMonth() - i, 1);
+
+      const valor = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+
+      resultado.push({
+        valor,
+        etiqueta: `${nombresMeses[fecha.getMonth()]} ${fecha.getFullYear()}`,
+      });
+    }
+
+    return resultado;
   }
 }

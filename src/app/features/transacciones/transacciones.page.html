@@ -1,0 +1,208 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Movimientos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="resumen">
+    <ion-card>
+      <ion-card-content>
+        <ion-icon name="trending-up-outline" color="success"></ion-icon>
+        <ion-label>
+          <p>Ingresos</p>
+          <h2>{{ formatearDinero(ingresos()) }}</h2>
+        </ion-label>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-content>
+        <ion-icon name="trending-down-outline" color="danger"></ion-icon>
+        <ion-label>
+          <p>Gastos</p>
+          <h2>{{ formatearDinero(gastos()) }}</h2>
+        </ion-label>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ion-button expand="block" (click)="abrirFormulario()"> Nuevo movimiento </ion-button>
+  <div class="filtros">
+    <div class="filtro-tipo">
+      <ion-label>Tipo de movimiento</ion-label>
+
+      <ion-select interface="popover" [value]="tipoFiltro()" (ionChange)="cambiarTipo($event)">
+        <ion-select-option value="todos">Todos</ion-select-option>
+        <ion-select-option value="ingreso">Ingresos</ion-select-option>
+        <ion-select-option value="gasto">Gastos</ion-select-option>
+      </ion-select>
+    </div>
+
+    <div class="filtro-periodo">
+      <ion-label>Período</ion-label>
+
+      <input type="month" [value]="periodoFiltro()" (change)="cambiarPeriodo($event)" />
+    </div>
+  </div>
+  <div class="section-title">
+    <h2>Todos los movimientos</h2>
+    <span>{{ transacciones().length }} registros</span>
+  </div>
+
+  @if (cargando()) {
+  <div class="estado">
+    <ion-spinner></ion-spinner>
+    <p>Cargando movimientos...</p>
+  </div>
+  } @else if (error()) {
+  <div class="estado">
+    <p>{{ error() }}</p>
+  </div>
+  } @else if (transacciones().length === 0) {
+  <div class="estado">
+    <ion-icon name="receipt-outline"></ion-icon>
+    <h3>Sin movimientos</h3>
+    <p>Todavía no tienes transacciones registradas.</p>
+  </div>
+  } @else {
+  <div class="lista">
+    @for (item of transacciones(); track item.id) {
+    <div class="movimiento">
+      <div class="movimiento-icono">
+        <ion-icon name="wallet-outline"></ion-icon>
+      </div>
+
+      <div class="movimiento-info">
+        <strong>{{ item.categoria.nombre }}</strong>
+
+        <span>{{ formatearFecha(item.fecha) }}</span>
+
+        @if (item.nota) {
+        <small>{{ item.nota }}</small>
+        } @if (item.flujoFijo) {
+        <small>Flujo: {{ item.flujoFijo.descripcion }}</small>
+        }
+      </div>
+
+      <div class="movimiento-monto" [class]="obtenerColor(item.tipo)">
+        {{ obtenerSigno(item.tipo) }}{{ formatearDinero(item.monto) }}
+      </div>
+    </div>
+    }
+  </div>
+  }
+</ion-content>
+
+<ion-modal
+  [isOpen]="formularioAbierto()"
+  (didDismiss)="cerrarFormulario()"
+>
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Nuevo movimiento</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="cerrarFormulario()">
+            Cerrar
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <form (submit)="guardarTransaccion($event)">
+
+        <div class="campo">
+          <label for="tipoNuevo">Tipo de movimiento</label>
+
+          <select
+            id="tipoNuevo"
+            [value]="tipoNuevo()"
+            (change)="cambiarTipoNuevo($event)"
+          >
+            <option value="ingreso">Ingreso</option>
+            <option value="gasto">Gasto</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="montoNuevo">Monto ($)</label>
+
+          <input
+            id="montoNuevo"
+            type="number"
+            min="0.01"
+            step="0.01"
+            placeholder="Ej. 25.50"
+            [value]="montoNuevo()"
+            (input)="montoNuevo.set($any($event.target).value)"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="categoriaNueva">Categoría</label>
+
+          <select
+            id="categoriaNueva"
+            [value]="categoriaNueva()"
+            (change)="categoriaNueva.set($any($event.target).value)"
+            required
+          >
+            <option value="" disabled>Selecciona una categoría</option>
+
+            @for (categoria of categoriasDisponibles(); track categoria.id) {
+              <option [value]="categoria.id">
+                {{ categoria.nombre }}
+              </option>
+            }
+          </select>
+
+          @if (categoriasDisponibles().length === 0) {
+            <small>No hay categorías activas para este tipo.</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="fechaNueva">Fecha</label>
+
+          <input
+            id="fechaNueva"
+            type="date"
+            [value]="fechaNueva()"
+            (input)="fechaNueva.set($any($event.target).value)"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="notaNueva">Nota (opcional)</label>
+
+          <textarea
+            id="notaNueva"
+            rows="3"
+            placeholder="Descripción del movimiento..."
+            [value]="notaNueva()"
+            (input)="notaNueva.set($any($event.target).value)"
+          ></textarea>
+        </div>
+
+        @if (errorFormulario()) {
+          <p class="error-formulario">
+            {{ errorFormulario() }}
+          </p>
+        }
+
+        <ion-button
+          type="submit"
+          expand="block"
+          [disabled]="guardando() || categoriasDisponibles().length === 0"
+        >
+          {{ guardando() ? 'Guardando...' : 'Guardar movimiento' }}
+        </ion-button>
+
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>

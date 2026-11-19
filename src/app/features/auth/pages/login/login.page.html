@@ -1,0 +1,68 @@
+<ion-content class="login-content" [fullscreen]="true">
+  <div class="login-container">
+    <!-- Cabecera / Marca -->
+    <header class="brand-section">
+      <div class="logo-badge">
+        <ion-icon name="wallet-outline"></ion-icon>
+      </div>
+      <h1>Control Financiero</h1>
+      <p class="subtitle">Tus finanzas, organizadas en un solo lugar.</p>
+    </header>
+
+    <!-- Tarjeta / Zona de desbloqueo -->
+    <main class="auth-card">
+      <button
+        type="button"
+        class="biometric-trigger"
+        [class.is-loading]="cargando()"
+        (click)="desbloquear()"
+        [disabled]="cargando()"
+        aria-label="Desbloquear con biometría"
+      >
+        <div class="pulse-ring"></div>
+        <div class="fingerprint-circle">
+          @if (cargando()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            <ion-icon name="finger-print-outline"></ion-icon>
+          }
+        </div>
+      </button>
+
+      <h2>Desbloquear aplicación</h2>
+      <p class="description">
+        Usa tu huella o rostro para acceder de forma segura.
+      </p>
+
+      @if (error()) {
+        <div class="error-banner" role="alert">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ error() }}</span>
+        </div>
+      }
+    </main>
+
+    <!-- Acción principal inferior -->
+    <footer class="action-section">
+      <ion-button
+        expand="block"
+        shape="round"
+        class="unlock-btn"
+        (click)="desbloquear()"
+        [disabled]="cargando()"
+      >
+        @if (cargando()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          <ion-icon slot="start" name="lock-open-outline"></ion-icon>
+          Desbloquear
+        }
+      </ion-button>
+
+      <div class="security-note">
+        <ion-icon name="shield-checkmark-outline"></ion-icon>
+        <span>Protegido por la biometría de tu dispositivo</span>
+      </div>
+    </footer>
+  </div>
+</ion-content>

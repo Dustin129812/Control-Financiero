@@ -1,0 +1,100 @@
+.dashboard {
+  padding: 16px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+
+  h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+
+  input {
+    max-width: 150px;
+    padding: 8px;
+    border: 1px solid var(--ion-color-medium);
+    border-radius: 8px;
+    background: var(--ion-background-color);
+    color: var(--ion-text-color);
+  }
+}
+
+.summary-card {
+  margin: 0;
+  text-align: center;
+
+  ion-card-content {
+    padding: 12px 4px;
+  }
+
+  p {
+    font-size: 12px;
+    margin: 0 0 8px;
+  }
+
+  h2 {
+    font-size: 24px;
+    margin: 0;
+  }
+}
+
+.pending-card {
+  border-top: 3px solid var(--ion-color-warning);
+}
+
+.overdue-card {
+  border-top: 3px solid var(--ion-color-danger);
+}
+
+.paid-card {
+  border-top: 3px solid var(--ion-color-success);
+}
+
+.vencimiento-card {
+  margin: 12px 0;
+}
+
+.vencimiento-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+
+  h2 {
+    font-size: 16px;
+    margin: 0 0 5px;
+  }
+
+  p {
+    color: var(--ion-color-medium);
+    margin: 0;
+    font-size: 13px;
+  }
+}
+
+.vencimiento-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+
+  span {
+    font-size: 13px;
+    color: var(--ion-color-medium);
+  }
+
+  strong {
+    font-size: 16px;
+  }
+}
+
+.loading {
+  text-align: center;
+  padding: 20px;
+}

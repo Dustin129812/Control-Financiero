@@ -6,7 +6,6 @@
 
 <ion-content [fullscreen]="true">
   <div class="dashboard">
-    <!-- Saldo histórico -->
     <ion-card class="balance-card">
       <ion-card-content>
         <p class="section-label">Saldo acumulado</p>
@@ -21,23 +20,13 @@
       </ion-card-content>
     </ion-card>
 
-    <!-- Resumen mensual -->
     <div class="section-header">
       <h2>Resumen mensual</h2>
 
       <ion-select [value]="periodo()" interface="popover" (ionChange)="cambiarPeriodo($event)">
-        <ion-select-option value="2026-01">Enero 2026</ion-select-option>
-        <ion-select-option value="2026-02">Febrero 2026</ion-select-option>
-        <ion-select-option value="2026-03">Marzo 2026</ion-select-option>
-        <ion-select-option value="2026-04">Abril 2026</ion-select-option>
-        <ion-select-option value="2026-05">Mayo 2026</ion-select-option>
-        <ion-select-option value="2026-06">Junio 2026</ion-select-option>
-        <ion-select-option value="2026-07">Julio 2026</ion-select-option>
-        <ion-select-option value="2026-08">Agosto 2026</ion-select-option>
-        <ion-select-option value="2026-09">Septiembre 2026</ion-select-option>
-        <ion-select-option value="2026-10">Octubre 2026</ion-select-option>
-        <ion-select-option value="2026-11">Noviembre 2026</ion-select-option>
-        <ion-select-option value="2026-12">Diciembre 2026</ion-select-option>
+        @for (item of periodosDisponibles(); track item.valor) {
+        <ion-select-option [value]="item.valor"> {{ item.etiqueta }} </ion-select-option>
+        }
       </ion-select>
     </div>
 
@@ -78,7 +67,6 @@
       </ion-card-content>
     </ion-card>
 
-    <!-- Gastos por categoría -->
     <div class="section-header">
       <h2>Gastos por categoría</h2>
     </div>

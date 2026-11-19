@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import type { Repository } from 'typeorm';
+import { Between, type Repository } from 'typeorm';
 
 import { DatabaseService } from '../../../core/database/database.service';
 import { Categoria } from '../../../core/database/entities/categoria.entity';
@@ -136,6 +136,8 @@ export class TransaccionService {
     categoriaId?: string;
     flujoFijoId?: string;
     periodo?: string;
+    fechaDesde?: Date;
+    fechaHasta?: Date;
   }): Promise<Transaccion[]> {
     return await this.repository.find({
       where: {
@@ -151,6 +153,10 @@ export class TransaccionService {
         ...(filters?.periodo !== undefined && {
           periodo: filters.periodo,
         }),
+        ...(filters?.fechaDesde !== undefined &&
+          filters?.fechaHasta !== undefined && {
+            fecha: Between(filters.fechaDesde, filters.fechaHasta),
+          }),
       },
       relations: {
         categoria: true,

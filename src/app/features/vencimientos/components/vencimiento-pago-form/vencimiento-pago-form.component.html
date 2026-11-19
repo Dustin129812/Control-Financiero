@@ -1,0 +1,74 @@
+
+<form (ngSubmit)="confirmarPago()">
+
+  <div class="form-field">
+    <ion-label>Obligación</ion-label>
+
+    <div class="obligacion-info">
+      <strong>{{ vencimiento()?.flujo?.descripcion }}</strong>
+      <span>
+        Período: {{ vencimiento()?.periodo }}
+      </span>
+    </div>
+  </div>
+
+  <div class="form-field">
+    <ion-label for="montoPagado">Monto pagado</ion-label>
+
+    <ion-input
+      id="montoPagado"
+      type="number"
+      inputmode="decimal"
+      min="0.01"
+      step="0.01"
+      placeholder="0.00"
+      [value]="montoPagado()"
+      (ionInput)="montoPagado.set($event.detail.value ?? '')"
+    ></ion-input>
+  </div>
+
+  <div class="form-field">
+    <ion-label for="fechaPago">Fecha de pago</ion-label>
+
+    <ion-input
+      id="fechaPago"
+      type="date"
+      [value]="fechaPago()"
+      (ionInput)="fechaPago.set($event.detail.value ?? '')"
+    ></ion-input>
+  </div>
+
+  <div class="form-field">
+    <ion-label for="notaPago">Nota (opcional)</ion-label>
+
+    <ion-textarea
+      id="notaPago"
+      rows="3"
+      placeholder="Agrega una observación..."
+      [value]="nota()"
+      (ionInput)="nota.set($event.detail.value ?? '')"
+    ></ion-textarea>
+  </div>
+
+  @if (error()) {
+    <ion-text color="danger">
+      <p>{{ error() }}</p>
+    </ion-text>
+  }
+
+  <div class="form-actions">
+    <ion-button
+      type="button"
+      fill="outline"
+      color="medium"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </ion-button>
+
+    <ion-button type="submit" color="success">
+      Confirmar pago
+    </ion-button>
+  </div>
+
+</form>
