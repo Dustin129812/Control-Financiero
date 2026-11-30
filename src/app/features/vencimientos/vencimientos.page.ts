@@ -1,6 +1,5 @@
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import type { OnInit } from '@angular/core';
 import {
   IonCol,
   IonCard,
@@ -11,7 +10,11 @@ import {
   IonTitle,
   IonToolbar,
   IonHeader,
-  IonBadge, IonButton, IonButtons, IonModal } from '@ionic/angular';
+  IonBadge,
+  IonButton,
+  IonButtons,
+  IonModal,
+} from '@ionic/angular';
 
 import type { EstadoVencimiento, VencimientoFlujo } from '../flujo-fijo/services/vencimiento-flujo.service';
 import { VencimientoFlujoService } from '../flujo-fijo/services/vencimiento-flujo.service';
@@ -24,7 +27,10 @@ import type { DatosPagoVencimiento } from './components/vencimiento-pago-form/ve
   selector: 'app-vencimientos',
   templateUrl: './vencimientos.page.html',
   styleUrls: ['./vencimientos.page.scss'],
-  imports: [IonModal, IonButtons, IonButton,
+  imports: [
+    IonModal,
+    IonButtons,
+    IonButton,
     IonBadge,
     IonHeader,
     IonToolbar,
@@ -37,10 +43,10 @@ import type { DatosPagoVencimiento } from './components/vencimiento-pago-form/ve
     IonCol,
     DatePipe,
     TitleCasePipe,
-    VencimientoPagoFormComponent
-],
+    VencimientoPagoFormComponent,
+  ],
 })
-export class VencimientosPage implements OnInit {
+export class VencimientosPage {
   private readonly vencimientoService = inject(VencimientoFlujoService);
 
   readonly periodo = signal(this.obtenerPeriodoActual());
@@ -62,8 +68,21 @@ export class VencimientosPage implements OnInit {
   readonly vencimientoSeleccionado = signal<VencimientoFlujo | null>(null);
   readonly guardando = signal(false);
 
-  async ngOnInit(): Promise<void> {
-    await this.cargarVencimientos();
+  readonly filtroEstado = signal<EstadoVencimiento | 'todos'>('todos');
+
+  readonly vencimientosFiltrados = computed(() => {
+    const filtro = this.filtroEstado();
+    const items = this.vencimientos();
+
+    if (filtro === 'todos') {
+      return items;
+    }
+
+    return items.filter((item) => item.estado === filtro);
+  });
+
+  ionViewWillEnter(): void {
+    void this.cargarVencimientos();
   }
 
   async cargarVencimientos(): Promise<void> {
@@ -133,47 +152,44 @@ export class VencimientosPage implements OnInit {
   }
 
   abrirFormulario(vencimiento: VencimientoFlujo): void {
-  if (vencimiento.estado === 'pagado') return;
+    if (vencimiento.estado === 'pagado') return;
 
-  this.vencimientoSeleccionado.set(vencimiento);
-  this.formularioAbierto.set(true);
-}
+    this.vencimientoSeleccionado.set(vencimiento);
+    this.formularioAbierto.set(true);
+  }
 
-cerrarFormulario(): void {
-  this.formularioAbierto.set(false);
-  this.vencimientoSeleccionado.set(null);
-}
+  cerrarFormulario(): void {
+    this.formularioAbierto.set(false);
+    this.vencimientoSeleccionado.set(null);
+  }
 
-async alGuardarPago(datos: DatosPagoVencimiento): Promise<void> {
-  const vencimiento = this.vencimientoSeleccionado();
+  async alGuardarPago(datos: DatosPagoVencimiento): Promise<void> {
+    const vencimiento = this.vencimientoSeleccionado();
 
-  if (!vencimiento || this.guardando()) return;
+    if (!vencimiento || this.guardando()) return;
 
-  this.guardando.set(true);
-  this.error.set(null);
+    this.guardando.set(true);
+    this.error.set(null);
 
-  try {
-    await this.transaccionService.registerFlowTransaction(
-      vencimiento.flujo.id,
-      {
+    try {
+      await this.transaccionService.registerFlowTransaction(vencimiento.flujo.id, {
         monto: datos.monto,
         fecha: datos.fecha,
         periodo: vencimiento.periodo,
         nota: datos.nota,
-      },
-    );
+      });
 
-    this.cerrarFormulario();
-    await this.cargarVencimientos();
-  } catch (error) {
-    console.error('Error registrando pago:', error);
-    this.error.set(
-      error instanceof Error
-        ? error.message
-        : 'No se pudo registrar el pago.',
-    );
-  } finally {
-    this.guardando.set(false);
+      this.cerrarFormulario();
+      await this.cargarVencimientos();
+    } catch (error) {
+      console.error('Error registrando pago:', error);
+      this.error.set(error instanceof Error ? error.message : 'No se pudo registrar el pago.');
+    } finally {
+      this.guardando.set(false);
+    }
   }
-}
+
+  filtrarPorEstado(estado: EstadoVencimiento): void {
+    this.filtroEstado.update((actual) => (actual === estado ? 'todos' : estado));
+  }
 }

@@ -1,0 +1,39 @@
+<form (ngSubmit)="confirmar()">
+  <ion-item>
+    <ion-label position="stacked">Nombre</ion-label>
+    <ion-input
+      [ngModel]="nombre()"
+      (ngModelChange)="nombre.set($event)"
+      name="nombre"
+      placeholder="Ej. Alimentación"
+      maxlength="100"
+    />
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="stacked">Tipo</ion-label>
+
+    <ion-select
+      [ngModel]="tipo()"
+      (ngModelChange)="tipo.set($event)"
+      name="tipo"
+      interface="popover"
+      [disabled]="!!categoria()"
+    >
+      <ion-select-option value="ingreso"> Ingreso </ion-select-option>
+
+      <ion-select-option value="gasto"> Gasto </ion-select-option>
+    </ion-select>
+  </ion-item>
+  @if (error() || errorExterno()) {
+    <ion-text color="danger">
+      <p>{{ error() || errorExterno() }}</p>
+    </ion-text>
+  }
+
+  <div class="acciones">
+    <ion-button fill="clear" color="medium" (click)="cancelar()"> Cancelar </ion-button>
+
+    <ion-button type="submit"> Guardar categoría </ion-button>
+  </div>
+</form>

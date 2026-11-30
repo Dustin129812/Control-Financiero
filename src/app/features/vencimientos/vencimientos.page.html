@@ -24,7 +24,13 @@
     <ion-grid>
       <ion-row>
         <ion-col size="4">
-          <ion-card class="summary-card pending-card">
+          <ion-card
+            button
+            class="summary-card pending-card"
+            [class.selected]="filtroEstado() === 'pendiente'"
+            [attr.aria-pressed]="filtroEstado() === 'pendiente'"
+            (click)="filtrarPorEstado('pendiente')"
+          >
             <ion-card-content>
               <p>Pendientes</p>
               <h2>{{ pendientes() }}</h2>
@@ -33,7 +39,13 @@
         </ion-col>
 
         <ion-col size="4">
-          <ion-card class="summary-card overdue-card">
+          <ion-card
+            button
+            class="summary-card overdue-card"
+            [class.selected]="filtroEstado() === 'atrasado'"
+            [attr.aria-pressed]="filtroEstado() === 'atrasado'"
+            (click)="filtrarPorEstado('atrasado')"
+          >
             <ion-card-content>
               <p>Atrasados</p>
               <h2>{{ atrasados() }}</h2>
@@ -42,7 +54,13 @@
         </ion-col>
 
         <ion-col size="4">
-          <ion-card class="summary-card paid-card">
+          <ion-card
+            button
+            class="summary-card paid-card"
+            [class.selected]="filtroEstado() === 'pagado'"
+            [attr.aria-pressed]="filtroEstado() === 'pagado'"
+            (click)="filtrarPorEstado('pagado')"
+          >
             <ion-card-content>
               <p>Pagados</p>
               <h2>{{ pagados() }}</h2>
@@ -56,11 +74,14 @@
       <h2>Obligaciones del período</h2>
     </div>
 
-    @if (vencimientos().length === 0) {
+    @if (vencimientosFiltrados().length === 0) {
     <ion-card>
-      <ion-card-content> No hay vencimientos registrados para este período. </ion-card-content>
+      <ion-card-content>
+        @if (vencimientos().length === 0) { No hay vencimientos registrados para este período. } @else { No hay
+        vencimientos con este estado. }
+      </ion-card-content>
     </ion-card>
-    } @else { @for (item of vencimientos(); track item.flujo.id) {
+    } @else { @for (item of vencimientosFiltrados(); track item.flujo.id) {
     <ion-card class="vencimiento-card">
       <ion-card-content>
         <div class="vencimiento-header">

@@ -1,4 +1,3 @@
-import type { OnInit } from '@angular/core';
 import { Component, inject, signal } from '@angular/core';
 import {
   IonCard,
@@ -47,7 +46,7 @@ import { VencimientoFlujoService } from './services/vencimiento-flujo.service';
     FlujoFormComponent,
   ],
 })
-export class FlujosPage implements OnInit {
+export class FlujosPage {
   private readonly vencimientoService = inject(VencimientoFlujoService);
   private readonly flujoService = inject(FlujoFijoService);
   private readonly categoriaService = inject(CategoriaService);
@@ -66,30 +65,8 @@ export class FlujosPage implements OnInit {
 
   readonly errorFormulario = signal<string | null>(null);
 
-  ngOnInit(): void {
-    this.cargarFlujos();
-    this.probarVencimientos();
-  }
-  async probarVencimientos(): Promise<void> {
-    try {
-      const vencimientos = await this.vencimientoService.obtenerVencimientos('2026-11');
-
-     console.log(
-  'VENCIMIENTOS:',
-  JSON.stringify(
-    vencimientos.map(item => ({
-      descripcion: item.flujo.descripcion,
-      vencimiento: item.fechaVencimiento.toLocaleDateString(),
-      monto: item.monto,
-      estado: item.estado,
-    })),
-    null,
-    2,
-  ),
-);
-    } catch (error) {
-      console.error('Error obteniendo vencimientos:', error);
-    }
+  ionViewWillEnter(): void {
+    void this.cargarFlujos();
   }
   async cargarFlujos(): Promise<void> {
     this.cargando.set(true);

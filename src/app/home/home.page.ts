@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import type { OnInit } from '@angular/core';
 import {
   IonCard,
   IonCardContent,
@@ -14,7 +13,6 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 
-import { DatabaseService } from '../core/database/database.service';
 import { ResumenService } from '../features/resumen/services/resumen.service';
 
 interface Resumen {
@@ -53,8 +51,7 @@ interface GastoCategoria {
     IonCol,
   ],
 })
-export class HomePage implements OnInit {
-  private databaseService = inject(DatabaseService);
+export class HomePage {
   private readonly resumenService = inject(ResumenService);
 
   readonly balance = signal<Resumen>({
@@ -80,10 +77,9 @@ export class HomePage implements OnInit {
     console.log('HOME: constructor ejecutado');
   }
 
-  async ngOnInit(): Promise<void> {
-    await this.databaseService.initialize();
-    await this.cargarDashboard();
-  }
+  ionViewWillEnter(): void {
+  void this.cargarDashboard();
+}
 
   async cargarDashboard(): Promise<void> {
     console.log('DASHBOARD: iniciar carga');
@@ -94,35 +90,21 @@ export class HomePage implements OnInit {
     try {
       const periodoActual = this.periodo();
 
-      console.log('DASHBOARD: período inicial:', periodoActual);
-
       const [balance, mensual, categorias] = await Promise.all([
         this.resumenService.getBalance(),
         this.resumenService.getMonthlySummary(periodoActual),
         this.resumenService.getExpensesByCategory(periodoActual),
       ]);
 
-      console.log('DASHBOARD: resultados recibidos', {
-        balance,
-        mensual,
-        categorias,
-      });
-
       this.balance.set(balance);
       this.resumenMensual.set(mensual);
       this.gastosPorCategoria.set(categorias);
 
-      console.log('DASHBOARD: signals actualizados', {
-        balance: this.balance(),
-        mensual: this.resumenMensual(),
-        categorias: this.gastosPorCategoria(),
-      });
     } catch (error) {
       console.error('DASHBOARD: error al cargar', error);
       this.error.set('No se pudo cargar el resumen.');
     } finally {
       this.cargando.set(false);
-      console.log('DASHBOARD: carga finalizada');
     }
   }
 

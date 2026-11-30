@@ -7,65 +7,23 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonModal,
   IonSpinner,
   IonText,
   IonTitle,
   IonToolbar,
+  IonButtons,
 } from '@ionic/angular';
 
 import type { Categoria } from '../../core/database/entities/categoria.entity';
 
+import { CategoriaFormComponent } from './components/categoria-form/categoria-form.component';
+import type { DatosCategoria } from './components/categoria-form/categoria-form.component';
 import { CategoriaService } from './services/categoria.service';
 
 @Component({
   selector: 'app-categorias',
-  template: `
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>Categorías</ion-title>
-      </ion-toolbar>
-    </ion-header>
-
-    <ion-content class="ion-padding">
-      <h2>Administrar categorías</h2>
-
-      @if (cargando()) {
-        <ion-spinner name="crescent"></ion-spinner>
-      } @else if (error()) {
-        <ion-text color="danger">
-          <p>{{ error() }}</p>
-        </ion-text>
-      } @else if (categorias().length === 0) {
-        <p>No hay categorías registradas.</p>
-      } @else {
-        <ion-list>
-          @for (categoria of categorias(); track categoria.id) {
-            <ion-item>
-              <ion-label>
-                <h2>{{ categoria.nombre }}</h2>
-                <p>
-                  {{ categoria.tipo === 'ingreso' ? 'Ingreso' : 'Gasto' }}
-                </p>
-
-                <ion-badge [color]="categoria.activa ? 'success' : 'medium'">
-                  {{ categoria.activa ? 'Activa' : 'Inactiva' }}
-                </ion-badge>
-              </ion-label>
-
-              <ion-button
-                slot="end"
-                fill="clear"
-                [color]="categoria.activa ? 'danger' : 'success'"
-                (click)="cambiarEstado(categoria)"
-              >
-                {{ categoria.activa ? 'Desactivar' : 'Activar' }}
-              </ion-button>
-            </ion-item>
-          }
-        </ion-list>
-      }
-    </ion-content>
-  `,
+  templateUrl: 'categoria.page.html',
   imports: [
     IonHeader,
     IonToolbar,
@@ -78,6 +36,9 @@ import { CategoriaService } from './services/categoria.service';
     IonButton,
     IonSpinner,
     IonText,
+    IonModal,
+    CategoriaFormComponent,
+    IonButtons,
   ],
 })
 export class CategoriasPage {
@@ -87,7 +48,13 @@ export class CategoriasPage {
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
 
-  constructor() {
+  readonly formularioAbierto = signal(false);
+  readonly guardando = signal(false);
+  readonly categoriaSeleccionada = signal<Categoria | null>(null);
+  readonly modoEdicion = signal(false);
+  readonly errorFormulario = signal<string | null>(null);
+
+  ionViewWillEnter(): void {
     void this.cargarCategorias();
   }
 
@@ -119,6 +86,52 @@ export class CategoriasPage {
       console.error('Error cambiando estado de categoría:', error);
 
       this.error.set('No se pudo actualizar la categoría.');
+    }
+  }
+
+  abrirFormulario(): void {
+    this.categoriaSeleccionada.set(null);
+    this.modoEdicion.set(false);
+    this.formularioAbierto.set(true);
+    this.errorFormulario.set(null);
+  }
+
+  editarCategoria(categoria: Categoria): void {
+    this.categoriaSeleccionada.set(categoria);
+    this.modoEdicion.set(true);
+    this.formularioAbierto.set(true);
+    this.errorFormulario.set(null);
+  }
+
+  cerrarFormulario(): void {
+    this.formularioAbierto.set(false);
+    this.categoriaSeleccionada.set(null);
+    this.modoEdicion.set(false);
+  }
+
+  async crearCategoria(datos: DatosCategoria): Promise<void> {
+    if (this.guardando()) return;
+
+    this.guardando.set(true);
+    this.errorFormulario.set(null);
+
+    try {
+      const categoria = this.categoriaSeleccionada();
+
+      if (this.modoEdicion() && categoria) {
+        await this.categoriaService.update(categoria.id, datos);
+      } else {
+        await this.categoriaService.create(datos);
+      }
+
+      this.cerrarFormulario();
+      await this.cargarCategorias();
+    } catch (error) {
+      console.error('Error guardando categoría:', error);
+
+      this.errorFormulario.set(error instanceof Error ? error.message : 'No se pudo guardar la categoría.');
+    } finally {
+      this.guardando.set(false);
     }
   }
 }

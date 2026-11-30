@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, inject, input, Output, signal } from '@angular/core';
+import { Component, effect, EventEmitter, inject, input, Output, signal, untracked } from '@angular/core';
 import { IonButton, IonLabel } from '@ionic/angular';
 
 import type { Categoria } from '../../../../core/database/entities/categoria.entity';
@@ -38,13 +38,14 @@ export class FlujoFormComponent {
 
   constructor() {
     effect(() => {
-      const abierto = this.abierto();
-      const flujo = this.flujo();
+    const abierto = this.abierto();
 
-      if (!abierto) return;
+    if (!abierto) return;
 
-      void this.inicializarFormulario(flujo);
+    untracked(() => {
+      void this.inicializarFormulario(this.flujo());
     });
+  });
   }
 
   private async inicializarFormulario(flujo: FlujoFijo | null): Promise<void> {
@@ -106,12 +107,12 @@ export class FlujoFormComponent {
 
   private async cargarCategoriasDisponibles(): Promise<void> {
     try {
-      const categorias = await this.categoriaService.findAll(this.tipoNuevo(), true);
+      const tipo = this.tipoNuevo();
+      const filtradas = await this.categoriaService.findAll(tipo, true);
 
-      this.categoriasDisponibles.set(categorias);
+      this.categoriasDisponibles.set(filtradas);
     } catch (error) {
       console.error('Error cargando categorías:', error);
-      this.errorFormulario.set('No se pudieron cargar las categorías.');
     }
   }
 

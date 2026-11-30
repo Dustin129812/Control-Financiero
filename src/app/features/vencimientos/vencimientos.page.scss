@@ -98,3 +98,15 @@
   text-align: center;
   padding: 20px;
 }
+
+.summary-card {
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.summary-card.selected {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 2px var(--ion-color-primary);
+}

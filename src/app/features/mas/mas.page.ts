@@ -8,8 +8,7 @@ import {
   IonLabel,
   IonList,
   IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+  IonToolbar, IonTabButton } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { pricetagsOutline, settingsOutline } from 'ionicons/icons';
 
@@ -17,7 +16,7 @@ import { pricetagsOutline, settingsOutline } from 'ionicons/icons';
   selector: 'app-mas',
   templateUrl: './mas.page.html',
   styleUrls: ['./mas.page.scss'],
-  imports: [IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonIcon, IonLabel,RouterLink],
+  imports: [IonTabButton, IonContent, IonHeader, IonToolbar, IonTitle, IonList, IonItem, IonIcon, IonLabel,RouterLink],
 })
 export class MasPage {
   constructor() {

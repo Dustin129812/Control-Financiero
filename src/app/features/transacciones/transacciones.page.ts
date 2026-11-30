@@ -1,4 +1,3 @@
-import type { OnInit } from '@angular/core';
 import { Component, inject, signal } from '@angular/core';
 import {
   IonCard,
@@ -48,7 +47,7 @@ import { TransaccionService } from './services/transaccion.service';
     IonSelectOption,
   ],
 })
-export class TransaccionesPage implements OnInit {
+export class TransaccionesPage {
   private transaccionService = inject(TransaccionService);
   private categoriaService = inject(CategoriaService);
 
@@ -83,8 +82,8 @@ export class TransaccionesPage implements OnInit {
     });
   }
 
-  async ngOnInit(): Promise<void> {
-    await this.cargarTransacciones();
+  ionViewWillEnter(): void {
+    void this.cargarTransacciones();
   }
 
   async cargarTransacciones(): Promise<void> {

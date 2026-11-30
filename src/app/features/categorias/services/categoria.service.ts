@@ -36,7 +36,10 @@ export class CategoriaService {
     const categoria = this.repository.create({
       ...data,
       nombre: data.nombre.trim(),
+      icono: data.icono ?? 'pricetag-outline',
+      color: data.color ?? 'primary',
       codigo: data.codigo ?? null,
+      activa: data.activa ?? true,
     });
 
     return await this.repository.save(categoria);
@@ -66,11 +69,28 @@ export class CategoriaService {
     }
 
     if (data.nombre !== undefined) {
-      if (!data.nombre.trim()) {
+      const nombre = data.nombre.trim();
+
+      if (!nombre) {
         throw new Error('El nombre de la categoría es obligatorio.');
       }
 
-      categoria.nombre = data.nombre.trim();
+      const categorias = await this.repository.find({
+        where: {
+          tipo: categoria.tipo,
+          activa: true,
+        },
+      });
+
+      const existe = categorias.some(
+        (item) => item.id !== id && item.nombre.trim().toLowerCase() === nombre.toLowerCase(),
+      );
+
+      if (existe) {
+        throw new Error('Ya existe una categoría activa con ese nombre.');
+      }
+
+      categoria.nombre = nombre;
     }
 
     if (data.icono !== undefined) {

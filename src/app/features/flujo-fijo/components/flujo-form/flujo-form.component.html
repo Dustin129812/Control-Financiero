@@ -1,100 +1,99 @@
 <form (submit)="guardarFlujo($event)">
+  <div class="campo">
+    <label for="descripcionNueva">Descripción</label>
+    <input
+      id="descripcionNueva"
+      type="text"
+      maxlength="100"
+      placeholder="Ej. Pago de internet"
+      [value]="descripcionNueva()"
+      (input)="descripcionNueva.set($any($event.target).value)"
+      required
+    />
+  </div>
+
+  @if (flujo()) {
     <div class="campo">
-      <label for="descripcionNueva">Descripción</label>
-      <input
-        id="descripcionNueva"
-        type="text"
-        maxlength="100"
-        placeholder="Ej. Pago de internet"
-        [value]="descripcionNueva()"
-        (input)="descripcionNueva.set($any($event.target).value)"
-        required
-      />
+      <ion-label>Tipo de movimiento</ion-label>
+      <input type="text" [value]="tipoNuevo() === 'ingreso' ? 'Ingreso' : 'Gasto'" readonly />
     </div>
-
-    @if (flujo()) {
-      <div class="campo">
-        <ion-label>Tipo de movimiento</ion-label>
-        <input type="text" [value]="tipoNuevo() === 'ingreso' ? 'Ingreso' : 'Gasto'" readonly />
-      </div>
-    } @else {
-      <div class="campo">
-        <label for="tipoNuevo">Tipo de movimiento</label>
-
-        <select id="tipoNuevo" [value]="tipoNuevo()" (change)="cambiarTipoNuevo($event)">
-          <option value="ingreso">Ingreso</option>
-          <option value="gasto">Gasto</option>
-        </select>
-      </div>
-    }
-
+  } @else {
     <div class="campo">
-      <label for="categoriaNueva">Categoría</label>
+      <label for="tipoNuevo">Tipo de movimiento</label>
 
-      <select
-        id="categoriaNueva"
-        [value]="categoriaNueva()"
-        (change)="categoriaNueva.set($any($event.target).value)"
-        required
-      >
-        <option value="" disabled>Selecciona una categoría</option>
-
-        @for (categoria of categoriasDisponibles(); track categoria.id) {
-          <option [value]="categoria.id">{{ categoria.nombre }}</option>
-        }
+      <select id="tipoNuevo" [value]="tipoNuevo()" (change)="cambiarTipoNuevo($event)">
+        <option value="ingreso">Ingreso</option>
+        <option value="gasto">Gasto</option>
       </select>
+    </div>
+  }
 
-      @if (categoriasDisponibles().length === 0) {
-        <small>No hay categorías activas para este tipo.</small>
+  <div class="campo">
+    <label for="categoriaNueva">Categoría</label>
+    <select
+      id="categoriaNueva"
+      [value]="categoriaNueva()"
+      (change)="categoriaNueva.set($any($event.target).value)"
+      required
+    >
+      <option value="" disabled>Selecciona una categoría</option>
+
+      @for (categoria of categoriasDisponibles(); track categoria.id) {
+        <option [value]="categoria.id">{{ categoria.nombre }}</option>
       }
-    </div>
+    </select>
 
-    <div class="campo">
-      <label for="montoNuevo">Monto estimado (opcional)</label>
-
-      <input
-        id="montoNuevo"
-        type="number"
-        min="0"
-        step="0.01"
-        placeholder="Ej. 35.50"
-        [value]="montoNuevo()"
-        (input)="montoNuevo.set($any($event.target).value)"
-      />
-    </div>
-
-    <div class="campo">
-      <label for="diaVencimientoNuevo">Día de vencimiento</label>
-
-      <input
-        id="diaVencimientoNuevo"
-        type="number"
-        min="1"
-        max="31"
-        step="1"
-        [value]="diaVencimientoNuevo()"
-        (input)="diaVencimientoNuevo.set($any($event.target).value)"
-        required
-      />
-    </div>
-
-    <div class="campo">
-      <label for="fechaInicioNueva">Fecha de inicio</label>
-
-      <input
-        id="fechaInicioNueva"
-        type="date"
-        [value]="fechaInicioNueva()"
-        (input)="fechaInicioNueva.set($any($event.target).value)"
-        required
-      />
-    </div>
-
-    @if (errorFormulario()) {
-      <p class="error-formulario">{{ errorFormulario() }}</p>
+    @if (categoriasDisponibles().length === 0) {
+      <small>No hay categorías activas para este tipo.</small>
     }
+  </div>
 
-    <ion-button type="submit" expand="block" [disabled]="guardando() || categoriasDisponibles().length === 0">
-      {{ guardando() ? 'Guardando...' : flujo() ? 'Guardar cambios' : 'Guardar flujo' }}
-    </ion-button>
-  </form>
+  <div class="campo">
+    <label for="montoNuevo">Monto estimado (opcional)</label>
+
+    <input
+      id="montoNuevo"
+      type="number"
+      min="0"
+      step="0.01"
+      placeholder="Ej. 35.50"
+      [value]="montoNuevo()"
+      (input)="montoNuevo.set($any($event.target).value)"
+    />
+  </div>
+
+  <div class="campo">
+    <label for="diaVencimientoNuevo">Día de vencimiento</label>
+
+    <input
+      id="diaVencimientoNuevo"
+      type="number"
+      min="1"
+      max="31"
+      step="1"
+      [value]="diaVencimientoNuevo()"
+      (input)="diaVencimientoNuevo.set($any($event.target).value)"
+      required
+    />
+  </div>
+
+  <div class="campo">
+    <label for="fechaInicioNueva">Fecha de inicio</label>
+
+    <input
+      id="fechaInicioNueva"
+      type="date"
+      [value]="fechaInicioNueva()"
+      (input)="fechaInicioNueva.set($any($event.target).value)"
+      required
+    />
+  </div>
+
+  @if (errorFormulario()) {
+    <p class="error-formulario">{{ errorFormulario() }}</p>
+  }
+
+  <ion-button type="submit" expand="block" [disabled]="guardando() || categoriasDisponibles().length === 0">
+    {{ guardando() ? 'Guardando...' : flujo() ? 'Guardar cambios' : 'Guardar flujo' }}
+  </ion-button>
+</form>
